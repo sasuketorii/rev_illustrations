@@ -1,4 +1,4 @@
-import {search,categoryOf} from './catalog.js';
+import {search,categoryOf,cardURL} from './catalog.js';
 import {renderSVG,blue} from './motion.js';
 
 function check(input,keys){
@@ -16,7 +16,7 @@ export function makeTools(data,load){
         const {query='',offset=0,limit=12}=input;
         if(typeof query!=='string'||query.length>100||!Number.isInteger(offset)||offset<0||offset>data.length||!Number.isInteger(limit)||limit<1||limit>24) throw Error('検索条件が範囲外です');
         const list=search(data,query);
-        return {total:list.length,items:list.slice(offset,offset+limit).map(a=>({id:a.key,name:a.name,category:categoryOf(a),description:a.desc}))};
+        return {total:list.length,items:list.slice(offset,offset+limit).map(a=>({id:a.key,name:a.name,url:cardURL(a),category:categoryOf(a),description:a.desc}))};
       }
     },
     {
@@ -29,7 +29,7 @@ export function makeTools(data,load){
         const {id,format,color=blue,variant='line'}=input;
         const a=data.find(x=>x.key===id||x.id===id);
         if(!a||!['line','single'].includes(variant)||!['figma','animated'].includes(format)||typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)) throw Error('ID、形式、色を確認してください');
-        return {id:a.key,name:a.name,format,color,variant,license:'MIT',licenseUrl:'https://illustration.rev-c.com/LICENSE.txt',svg:renderSVG(await load(a),a,format==='animated',color,variant)};
+        return {id:a.key,name:a.name,url:cardURL(a),format,color,variant,license:'MIT',licenseUrl:'https://illustration.rev-c.com/LICENSE.txt',svg:renderSVG(await load(a),a,format==='animated',color,variant)};
       }
     }
   ];

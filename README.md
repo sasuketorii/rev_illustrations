@@ -48,3 +48,13 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ## 利用条件
 
 コードとイラストはMITライセンスです。商用利用と改変が可能です。配布する際は著作権表示とライセンス文を含めてください。REV-Cの名称、商標、ブランドロゴ（`src/brand.svg`）はライセンスの対象外です。
+
+## 検索とAIからの参照
+
+一覧は1ページです。カード左上の番号が各素材への固定リンクです。例として[フォローの自動配信](https://illustration.rev-c.com/#24-send)に直接移動できます。
+
+- [画像サイトマップ](https://illustration.rev-c.com/sitemap.xml) に一覧と2種類の静止SVGを掲載します。
+- [素材一覧データ](https://illustration.rev-c.com/catalog.json) にカードへのリンクと各スタイルの静止・アニメーションSVGのURLを収録しています。
+- [テキスト一覧](https://illustration.rev-c.com/llms.txt) と[全件の説明](https://illustration.rev-c.com/llms-full.txt) は同じカタログから生成します。これらのファイルは検索結果への掲載やAIによる引用を保証するものではありません。
+
+本番の確認ファイルは配信環境で管理します。IndexNowの公開確認用文字列はビルド時の環境変数 `INDEXNOW_KEY` から指定できます。本番では Git 管理外の `.deployment/` に `indexnow` と Google 発行の確認用 HTML を保存し、配信環境の移行時にも引き継いでください。

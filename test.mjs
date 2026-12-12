@@ -72,3 +72,42 @@ test('全96点の各搬送工程が同一周期で動き、静止版にはアニ
     assert.doesNotMatch(renderSVG(src,a,true,'#ea5420'),/#1468f6/i);
   }
 });
+
+test('公開HTML、画像サイトマップ、AI向けカタログが全96点で一致する',async()=>{
+  const {execFileSync}=await import('node:child_process');
+  execFileSync(process.execPath,['build.mjs']);
+  const read=f=>readFileSync('dist/'+f,'utf8');
+  const html=read('index.html'),xml=read('sitemap.xml'),docs=read('llms.txt'),full=read('llms-full.txt');
+  const base='https://illustration.rev-c.com/';
+  assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
+  assert.ok(!html.includes('noindex'));
+  assert.ok(read('robots.txt').includes('Sitemap: '+base+'sitemap.xml'));
+  assert.equal((xml.match(/<loc>/g)||[]).length,1);
+  assert.ok(xml.includes('<loc>'+base+'</loc>'));
+  const listed=[...xml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m=>m[1]);
+  assert.equal(new Set(listed).size,192);
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  const list=graph['@graph'].find(g=>g['@type']==='CollectionPage').mainEntity;
+  const ai=JSON.parse(read('catalog.json'));
+  assert.equal(list.numberOfItems,96);
+  assert.equal(ai.items.length,96);
+  assert.equal(new Set(data.map(a=>a.alt)).size,96);
+  for(const [i,a] of data.entries()){
+    const card=html.split('<article id="'+a.key+'">')[1].split('</article>')[0];
+    assert.ok(card.includes('alt="'+a.alt+'"')&&card.includes('href="#'+a.key+'"'));
+    const target=base+'#'+a.key,entry=ai.items[i],linked=list.itemListElement[i].item;
+    assert.equal(entry.url,target);
+    assert.equal(linked.url,target);
+    assert.equal(linked.image.length,2);
+    assert.ok(docs.includes(']('+target+')')&&full.includes(']('+target+')'));
+    for(const v of Object.values(entry.variants)){
+      assert.ok(listed.includes(v.figma));
+      assert.ok(linked.image.some(m=>m.contentUrl===v.figma&&m.license===base+'LICENSE.txt'));
+      assert.ok(card.includes(new URL(v.figma).pathname));
+      assert.ok(full.includes(v.animated)&&full.includes(v.figma));
+      assert.ok(read(v.animated.slice(base.length)).includes('infinite'));
+      assert.ok(!read(v.figma.slice(base.length)).includes('infinite'));
+    }
+  }
+  assert.ok(search(data,'紙飛行機').some(a=>a.key==='24-send'));
+});

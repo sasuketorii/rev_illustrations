@@ -7,8 +7,12 @@ export function search(data,query='',topic=0,category=''){
   return data.filter((item,i)=>{
     const group=Math.floor(i/8);
     if(topic && groups[group]!==topic || category && category!==categories[group]) return false;
-    const terms=normalize([item.name,item.desc,item.kw,item.key,categories[group],topics[groups[group]]].join(' '));
+    const terms=normalize([item.name,item.desc,item.alt,item.kw,item.key,categories[group],topics[groups[group]]].join(' '));
     return words.every(term=>terms.includes(term));
   });
 }
 export const categoryOf=a=>categories[Math.floor((Number(a.id)-1)/8)];
+
+export const baseURL='https://illustration.rev-c.com/';
+export const cardURL=a=>baseURL+'#'+a.key;
+export const filePath=(a,variant,animated=false)=>'/'+(animated?'animated/'+variant:variant==='line'?'line':'illustrations')+'/'+a.key+'.svg';

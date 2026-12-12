@@ -1,5 +1,5 @@
 import {catalog} from './data.js';
-import {search,topics,categories} from './catalog.js';
+import {search,topics,categories,filePath} from './catalog.js';
 import {blue,renderSVG} from './motion.js';
 import {register} from './webmcp.js';
 
@@ -37,17 +37,28 @@ async function paint(img){
   const pic=pictures.get(img),item=pic.item;
   const animated=visible.has(img)&&!stopped&&!reduced.matches&&!document.hidden;
   const key=[item.key,animated,color.value,variant.value].join('/');
+  const frame=img.parentElement.querySelector('source');
+  const reset=()=>{
+    if(frame)frame.srcset=filePath(item,variant.value);
+    else img.src=filePath(item,variant.value);
+    retire(pic);
+  };
   if(!near.has(img)){
-    retire(pic);img.removeAttribute('src');pic.key=null;return;
+    reset();pic.key=null;return;
   }
   if(pic.key===key)return;
   pic.key=key;
   try{
-    const raw=await load(item);
-    if(pic.key!==key)return;
-    const url=objectUrl(renderSVG(raw,item,animated,color.value,variant.value));
-    img.src=url;retire(pic);pic.url=url;
-  }catch{pic.key=null;img.src='/illustrations/'+item.key+'.svg'}
+    let url=filePath(item,variant.value,animated);
+    if(color.value!==blue){
+      const raw=await load(item);
+      if(pic.key!==key)return;
+      url=objectUrl(renderSVG(raw,item,animated,color.value,variant.value));
+    }
+    if(frame)frame.srcset=url;
+    else img.src=url;
+    retire(pic);if(url.startsWith('blob:'))pic.url=url;
+  }catch{if(pic.key===key){pic.key=null;reset()}}
 }
 const preload=new IntersectionObserver(entries=>{
   for(const e of entries){
@@ -75,7 +86,7 @@ function preview(){
 function hero(step){
   heroIndex=(heroIndex+step+picks.length)%picks.length;
   const a=catalog[picks[heroIndex]-1],img=$('#hero');
-  pictures.get(img).item=a;img.alt=a.name;
+  pictures.get(img).item=a;img.alt=a.alt;
   $('#caption').textContent='FIG. '+a.id+'　'+a.name;
   paint(img);
 }
@@ -143,4 +154,13 @@ document.querySelectorAll('.guide').forEach(b=>b.onclick=()=>$('#help').showModa
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('click',e=>{if(!e.target.closest('details'))$('details').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('details').open=false});
-filter();preview();register(catalog,load);
+function revealCard(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target||target.tagName!=='ARTICLE')return;
+  if(target.hidden){
+    q.value=cat.value='';topic=0;filter();
+    target.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',revealCard);
+filter();revealCard();preview();register(catalog,load);

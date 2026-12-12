@@ -1,0 +1,14 @@
+{
+  "name": "rev-illustrations",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "無形商材の集客・講座販売に使えるアニメーションSVG",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

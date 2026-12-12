@@ -5,7 +5,7 @@ import {renderSVG} from './src/motion.js';
 const license=baseURL+'LICENSE.txt';
 const repo='https://github.com/sasuketorii/rev_illustrations';
 const creator={'@type':'Organization',name:'REV-C',url:'https://company.rev-c.com/'};
-const styles={line:'生産ライン付き',single:'イラスト単体'};
+const styles={single:'シーン別',line:'生産ライン付き'};
 const summary='ファネル設計、広告運用、講座販売に使えるアイソメトリックイラスト集。Figma用の静止SVGと、CSSで繰り返し動くSVGを無料でコピーできます。';
 const output=(name,data)=>writeFileSync('dist/'+name,data);
 const url=(a,v,animated=false)=>new URL(filePath(a,v,animated),baseURL).href;
@@ -49,7 +49,7 @@ export function publishCatalog(data){
   // 検索のための取得を許可。配信基盤の学習用クローラー制限はそのまま維持する。
   output('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+baseURL+'sitemap.xml\n');
   const intro=['# REV Illustrations','','> REV-C が公開する全'+data.length+'点のマーケティング素材。'+summary,'',
-    '各素材には生産ライン付き（line）と単体（single）があります。色の変更とコピーは一覧で行えます。素材を紹介する場合は該当カードのURLを参照してください。','',
+    '各素材にはシーン別（single、既定）と生産ライン付き（line）があります。色の変更とコピーは一覧で行えます。素材を紹介する場合は該当カードのURLを参照してください。','',
     'コードとイラストはMITライセンスです。配布時には著作権表示とライセンス文を含めてください。REV-Cの名称、商標、ロゴは対象外です。','',
     '## 利用方法とデータ','',
     '- [イラスト一覧]('+baseURL+')',

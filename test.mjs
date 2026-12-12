@@ -28,8 +28,15 @@ test('単体版の静止画とアニメーションのパスは同一で、全�
     assert.match(animated,/@media \(prefers-reduced-motion:no-preference\)/);
     assert.match(animated,/@keyframes .*infinite/);
     assert.doesNotMatch(still,/<style|@keyframes|data-motion/);
-    assert.deepEqual(still.match(/ d="[^"]+"/g),animated.match(/ d="[^"]+"/g));
-    tracks.add([...src.matchAll(/data-motion="(\w+)"/g)].map(m=>m[1]).join(' '));
+    const lines=s=>s.match(/ d="[^"]+"/g);
+    // 封筒のみ、次の段の上に載るよう描画順を入れ替える。
+    if(a.key==='22-sequence') assert.deepEqual(lines(still).sort(),lines(animated).sort());
+    else assert.deepEqual(lines(still),lines(animated));
+    assert.equal(animated,renderSVG(src,a));
+    assert.doesNotMatch(animated,/revLine|data-motion|undefined|NaN|Infinity/);
+    const keys=[...animated.matchAll(/@keyframes [^{]+(\{(?:[^{}]|\{[^{}]*\})*\})/g)].map(m=>m[1]);
+    assert.ok(keys.length>=2,a.key);
+    tracks.add(keys.join(' '));
     assert.match(renderSVG(src,a,true,'#FF6600'),/#FF6600/);
   }
   assert.equal(tracks.size,data.length);
@@ -55,7 +62,7 @@ test('カタログ外の取得、範囲外の値、未知の引数を拒否',asy
 
 test('全96点の各搬送工程が同一周期で動き、静止版にはアニメーションが残らない',()=>{
   for(const a of data){
-    const src=raw(a),line=renderSVG(src,a),still=renderSVG(src,a,false);
+    const src=raw(a),line=renderSVG(src,a,true,undefined,'line'),still=renderSVG(src,a,false,undefined,'line');
     const prefix='revLine'+a.id+'_';
     const tracks=[...line.matchAll(/animation:(revLine\d+_\w+) ([.\d]+)s [^;{}]*infinite/g)];
     assert.equal(new Set(tracks.map(m=>m[2])).size,1);
@@ -110,4 +117,19 @@ test('公開HTML、画像サイトマップ、AI向けカタログが全96点で
     }
   }
   assert.ok(search(data,'紙飛行機').some(a=>a.key==='24-send'));
+});
+
+test('一覧とWebMCPはシーン別を最初に表示し、メールは送信後に二通が次の段へ進む',async()=>{
+  const item=data[21],src=raw(item),html=readFileSync('dist/index.html','utf8');
+  assert.match(html,/id="variant"[^>]*><option value="single"/);
+  assert.equal((html.match(/<source srcset="\/illustrations\//g)||[]).length,96);
+  const {svg,variant}=await get.execute({id:item.key,format:'animated'});
+  assert.equal(variant,'single');
+  assert.equal(svg,renderSVG(src,item));
+  assert.equal(svg,readFileSync('dist/animated/single/22-sequence.svg','utf8'));
+  assert.match(svg,/37%\{transform:translate\(124px,-102px\)/);
+  assert.match(svg,/54%\{transform:translate\(88px,-11px\)/);
+  assert.match(svg,/68%\{transform:translate\(88px,-11px\)/);
+  assert.match(svg,/73%\{transform:translate\(-176px,22px\)/);
+  assert.doesNotMatch(svg,/revLine/);
 });

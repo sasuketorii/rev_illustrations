@@ -9,7 +9,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const cache=new Map(), pictures=new Map(), near=new Set(), visible=new Set();
 let topic=0,stopped=false,toastTimer,heroIndex=0;
 const cards=[...document.querySelectorAll('article')];
-const picks=[24,1,34,60,71,84];
+const picks=[22,24,1,34,60,71,84];
 function notify(text){
   $('#toast').textContent=text;$('#toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,3000);
@@ -39,7 +39,7 @@ async function paint(img){
   const key=[item.key,animated,color.value,variant.value].join('/');
   const frame=img.parentElement.querySelector('source');
   const reset=()=>{
-    if(frame)frame.srcset=filePath(item,variant.value);
+    if(frame)frame.srcset=variant.value==='line'?frame.dataset.lineSrc:img.getAttribute('src');
     else img.src=filePath(item,variant.value);
     retire(pic);
   };

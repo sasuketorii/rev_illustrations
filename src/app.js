@@ -4,7 +4,7 @@ import {blue,renderSVG} from './motion.js';
 import {register} from './webmcp.js';
 
 const $=s=>document.querySelector(s);
-const q=$('#q'), cat=$('#category'), color=$('#accent'), pause=$('#pause');
+const variant=$('#variant'),q=$('#q'), cat=$('#category'), color=$('#accent'), pause=$('#pause');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const cache=new Map(), pictures=new Map(), near=new Set(), visible=new Set();
 let topic=0,stopped=false,toastTimer,heroIndex=0;
@@ -36,16 +36,16 @@ function retire(pic){
 async function paint(img){
   const pic=pictures.get(img),item=pic.item;
   const animated=visible.has(img)&&!stopped&&!reduced.matches&&!document.hidden;
-  const key=[item.key,animated,color.value].join('/');
-  if(pic.key===key)return;
-  pic.key=key;
+  const key=[item.key,animated,color.value,variant.value].join('/');
   if(!near.has(img)){
     retire(pic);img.removeAttribute('src');pic.key=null;return;
   }
+  if(pic.key===key)return;
+  pic.key=key;
   try{
     const raw=await load(item);
     if(pic.key!==key)return;
-    const url=objectUrl(renderSVG(raw,item,animated,color.value));
+    const url=objectUrl(renderSVG(raw,item,animated,color.value,variant.value));
     img.src=url;retire(pic);pic.url=url;
   }catch{pic.key=null;img.src='/illustrations/'+item.key+'.svg'}
 }
@@ -88,8 +88,8 @@ function filter(){
   [...$('#tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===topic)));
 }
 async function copy(a,mode){
-  const animated=mode==='code',hex=color.value;
-  const source=load(a).then(raw=>renderSVG(raw,a,animated,hex));
+  const animated=mode==='code',hex=color.value,style=variant.value;
+  const source=load(a).then(raw=>renderSVG(raw,a,animated,hex,style));
   try{
     if(mode==='download'){
       const url=objectUrl(await source);
@@ -135,6 +135,7 @@ let selection;
 color.oninput=()=>{clearTimeout(selection);selection=setTimeout(preview,60)};
 color.onchange=preview;
 $('#resetColor').onclick=()=>{color.value=blue;preview()};
+variant.onchange=preview;
 pause.onclick=()=>{stopped=!stopped;preview()};
 reduced.addEventListener('change',preview);
 document.addEventListener('visibilitychange',preview);

@@ -91,3 +91,7 @@ textarea{width:100%;height:160px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.details{flex-direction:row;align-items:center;margin-top:15px}.actions button{font-size:14px;min-height:46px}.art{aspect-ratio:1.55}.actions svg{width:17px}.details h2{font-size:19px}}
 @media(max-width:375px){.actions button{font-size:12px}.tools>*{padding-inline:7px}.palette{gap:6px}.search input::placeholder{font-size:11px}.menu{left:-60px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.line{flex-wrap:wrap;gap:8px 14px}
+#variant{flex:0 0 auto;order:2;margin-left:auto;width:auto;height:37px;padding-inline:10px;font-size:14px;font-weight:600}
+@media(max-width:520px){#variant{font-size:12px}#reset{order:3;flex-basis:100%;text-align:left}}

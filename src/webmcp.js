@@ -21,15 +21,15 @@ export function makeTools(data,load){
     },
     {
       name:'get_illustration',
-      description:'検索で取得したIDを使い、Figma用の静止SVGまたはHTML用のアニメーションSVGの文字列を返します。クリップボードは変更しません。',
+      description:'検索で取得したIDを使い、Figma用の静止SVGまたはHTML用のアニメーションSVGの文字列を返します。variant は line（生産ライン付き、既定）または single（単体）。クリップボードは変更しません。',
       annotations:{readOnlyHint:true},
-      inputSchema:{type:'object',additionalProperties:false,required:['id','format'],properties:{id:{type:'string',maxLength:60,description:'例 24-send'},format:{type:'string',enum:['figma','animated']},color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'}}},
+      inputSchema:{type:'object',additionalProperties:false,required:['id','format'],properties:{variant:{type:'string',enum:['line','single']},id:{type:'string',maxLength:60,description:'例 24-send'},format:{type:'string',enum:['figma','animated']},color:{type:'string',pattern:'^#[a-fA-F0-9]{6}$'}}},
       async execute(input){
-        check(input,['id','format','color']);
-        const {id,format,color=blue}=input;
+        check(input,['id','format','color','variant']);
+        const {id,format,color=blue,variant='line'}=input;
         const a=data.find(x=>x.key===id||x.id===id);
-        if(!a||!['figma','animated'].includes(format)||typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)) throw Error('ID、形式、色を確認してください');
-        return {id:a.key,name:a.name,format,color,license:'MIT',licenseUrl:'https://illustration.rev-c.com/LICENSE.txt',svg:renderSVG(await load(a),a,format==='animated',color)};
+        if(!a||!['line','single'].includes(variant)||!['figma','animated'].includes(format)||typeof color!=='string'||!/^#[\da-f]{6}$/i.test(color)) throw Error('ID、形式、色を確認してください');
+        return {id:a.key,name:a.name,format,color,variant,license:'MIT',licenseUrl:'https://illustration.rev-c.com/LICENSE.txt',svg:renderSVG(await load(a),a,format==='animated',color,variant)};
       }
     }
   ];

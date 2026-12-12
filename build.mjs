@@ -2,7 +2,7 @@ import {mkdirSync,copyFileSync,readFileSync,writeFileSync,readdirSync} from 'nod
 import {categoryOf} from './src/catalog.js';
 const catalog=JSON.parse(readFileSync('src/catalog.json'));
 mkdirSync('dist/illustrations',{recursive:true});
-for(const file of ['brand.svg','mark.svg','app.js','motion.js','catalog.js','webmcp.js','style.css','_headers'])copyFileSync('src/'+file,'dist/'+file);
+for(const file of ['brand.svg','mark.svg','app.js','conveyor.js','motion.js','catalog.js','webmcp.js','style.css','_headers'])copyFileSync('src/'+file,'dist/'+file);
 copyFileSync('LICENSE','dist/LICENSE.txt');
 writeFileSync('dist/data.js','export const catalog='+JSON.stringify(catalog)+';\n');
 const icon=d=>'<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+d+'"/></svg>';
